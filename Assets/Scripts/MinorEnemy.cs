@@ -4,12 +4,12 @@ public class MinorEnemy : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] PlayerVariables player;
-    [SerializeField] AudioSource hitSound;      
+    [SerializeField] AudioSource hitSound;
 
     [Header("Patrol")]
     [SerializeField] float patrolRadius = 3f;   // how far from its start point it wanders
     [SerializeField] float moveSpeed = 1f;
-    [SerializeField] float waitTime = 1f;       
+    [SerializeField] float waitTime = 1f;
 
     [Header("Attack")]
     [SerializeField] float damage = 10f;
@@ -19,17 +19,20 @@ public class MinorEnemy : MonoBehaviour
     Vector3 home, target;
     float waitTimer, cooldownTimer;
     Transform head;
+    PlayerPowerUps powerUps;
 
     void Start()
     {
         home = transform.position;
         if (player == null) player = FindAnyObjectByType<PlayerVariables>();
+        if (player != null) player.TryGetComponent(out powerUps);
         head = Camera.main != null ? Camera.main.transform : null;
         PickNewTarget();
     }
 
     void Update()
     {
+        if (powerUps != null && powerUps.EnemiesFrozen) return;   // time freeze
         Patrol();
         TryAttack();
     }
@@ -66,8 +69,7 @@ public class MinorEnemy : MonoBehaviour
         a.y = b.y = 0f;                                    // floor distance only
         if (Vector3.Distance(a, b) <= attackRadius)
         {
-            player.TakeDamage(damage);
-            if (hitSound != null) hitSound.Play();
+            if (player.TakeDamage(damage) && hitSound != null) hitSound.Play();
             cooldownTimer = attackCooldown;               // small pause after 1 attack
         }
     }
