@@ -18,6 +18,7 @@ public class MomController : MonoBehaviour
     float stepRemainder;
     int pendingSteps;
     bool awake, walking, caught;
+    PlayerPowerUps powerUps;
 
     void Start()
     {
@@ -35,6 +36,7 @@ public class MomController : MonoBehaviour
             return;
         }
 
+        player.TryGetComponent(out powerUps);
         head = Camera.main.transform;
         SetAnim("Sleeping", true);
 
@@ -54,6 +56,7 @@ public class MomController : MonoBehaviour
     void Update()
     {
         if (!awake || caught) return;
+        if (powerUps != null && powerUps.EnemiesFrozen) return;   // no catch check while frozen
 
         Vector3 momPos = transform.position;
         Vector3 playerPos = head.position;
@@ -116,8 +119,13 @@ public class MomController : MonoBehaviour
             if (toPlayer.sqrMagnitude > 0.001f)
                 transform.rotation = Quaternion.LookRotation(toPlayer);
 
-            for (float t = 0f; t < stepDuration; t += Time.deltaTime)
+            // t only advances while not frozen, so she pauses mid-step and resumes
+            float t = 0f;
+            while (t < stepDuration)
             {
+                if (powerUps != null && powerUps.EnemiesFrozen) { yield return null; continue; }
+
+                t += Time.deltaTime;
                 transform.position = Vector3.Lerp(start, end, t / stepDuration);
                 yield return null;
             }
