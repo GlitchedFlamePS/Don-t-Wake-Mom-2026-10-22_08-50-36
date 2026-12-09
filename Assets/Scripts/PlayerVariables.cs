@@ -20,11 +20,13 @@ public class PlayerVariables : MonoBehaviour
     public float currentHealth;
     public event Action<float, float> OnHealthChanged;   // for the health bar
 
+    PlayerPowerUps powerUps;                              // on the same object
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         currentHealth = maxHealth;
+        TryGetComponent(out powerUps);
     }
 
     // Update is called once per frame
@@ -55,15 +57,18 @@ public class PlayerVariables : MonoBehaviour
         }
     }
 
-    public void TakeDamage(float amount)
+    public bool TakeDamage(float amount)
     {
-        if (currentHealth <= 0f) return;
+        if (currentHealth <= 0f) return false;
+        if (powerUps != null && powerUps.IsImmune) return false;
 
         currentHealth = Mathf.Max(0f, currentHealth - amount);
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
-        
+
         if (currentHealth <= 0f) KillPlayer();
+        return true;
     }
+
     public void DecreaseSound(float sound)
     {
 
